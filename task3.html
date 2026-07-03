@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Quiz</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:800px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(12px);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#progress,
+#score{
+    margin-bottom:15px;
+    font-size:18px;
+}
+
+#question{
+    font-size:24px;
+    margin-bottom:20px;
+}
+
+.option{
+    width:100%;
+    padding:15px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:16px;
+}
+
+.option:hover{
+    background:#1d4ed8;
+}
+
+.correct{
+    background:green !important;
+}
+
+.wrong{
+    background:red !important;
+}
+
+#result{
+    text-align:center;
+    font-size:24px;
+    margin-top:20px;
+}
+
+#restartBtn{
+    display:none;
+    width:100%;
+    padding:15px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+@media(max-width:768px){
+    .card{
+        padding:20px;
+    }
+
+    #question{
+        font-size:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>HTML Quiz Challenge</h1>
+
+        <p id="progress"></p>
+
+        <p id="score">Score: 0</p>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <div id="result"></div>
+
+        <button id="restartBtn">
+            Restart Quiz
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const quizData = [
+
+{
+question:"What does HTML stand for?",
+options:[
+"Hyper Text Markup Language",
+"Home Tool Markup Language",
+"Hyperlinks and Text Markup Language",
+"Hyper Tool Multi Language"
+],
+answer:"Hyper Text Markup Language"
+},
+
+{
+question:"Which tag creates a hyperlink?",
+options:["<a>","<link>","<href>","<url>"],
+answer:"<a>"
+},
+
+{
+question:"Which tag inserts an image?",
+options:["<img>","<image>","<pic>","<src>"],
+answer:"<img>"
+},
+
+{
+question:"Which tag is used for paragraphs?",
+options:["<para>","<text>","<p>","<paragraph>"],
+answer:"<p>"
+},
+
+{
+question:"Which tag creates the largest heading?",
+options:["<h6>","<head>","<h1>","<heading>"],
+answer:"<h1>"
+},
+
+{
+question:"Which attribute provides image source?",
+options:["href","src","alt","link"],
+answer:"src"
+},
+
+{
+question:"Which tag creates a line break?",
+options:["<lb>","<break>","<br>","<newline>"],
+answer:"<br>"
+},
+
+{
+question:"Which tag creates an unordered list?",
+options:["<ul>","<ol>","<li>","<list>"],
+answer:"<ul>"
+},
+
+{
+question:"Which tag creates an ordered list?",
+options:["<ul>","<ol>","<li>","<list>"],
+answer:"<ol>"
+},
+
+{
+question:"Which tag defines a table row?",
+options:["<td>","<tr>","<th>","<table>"],
+answer:"<tr>"
+},
+
+{
+question:"Which tag defines a table cell?",
+options:["<td>","<tr>","<th>","<cell>"],
+answer:"<td>"
+},
+
+{
+question:"Which tag is used for forms?",
+options:["<form>","<input>","<label>","<submit>"],
+answer:"<form>"
+},
+
+{
+question:"Which input type hides typed characters?",
+options:["text","email","password","hidden"],
+answer:"password"
+},
+
+{
+question:"Which tag defines metadata?",
+options:["<meta>","<data>","<head>","<info>"],
+answer:"<meta>"
+},
+
+{
+question:"Which tag creates a button?",
+options:["<btn>","<button>","<click>","<inputbutton>"],
+answer:"<button>"
+},
+
+{
+question:"Which tag creates a dropdown list?",
+options:["<dropdown>","<select>","<option>","<list>"],
+answer:"<select>"
+},
+
+{
+question:"Which attribute opens link in new tab?",
+options:["new","blank","target='_blank'","tab"],
+answer:"target='_blank'"
+},
+
+{
+question:"Which tag defines emphasized text?",
+options:["<italic>","<em>","<i>","<strong>"],
+answer:"<em>"
+},
+
+{
+question:"Which tag defines important text?",
+options:["<b>","<strong>","<important>","<mark>"],
+answer:"<strong>"
+},
+
+{
+question:"Which HTML version introduced semantic tags?",
+options:["HTML 3","HTML 4","HTML5","XHTML"],
+answer:"HTML5"
+}
+
+];
+// Quiz Elements
+const question = document.getElementById("question");
+const options = document.getElementById("options");
+const progress = document.getElementById("progress");
+const scoreText = document.getElementById("score");
+const result = document.getElementById("result");
+const restartBtn = document.getElementById("restartBtn");
+
+let currentQuestion = 0;
+let score = 0;
+
+// Load Question
+function loadQuestion() {
+
+    const q = quizData[currentQuestion];
+
+    progress.textContent =
+        `Question ${currentQuestion + 1} of ${quizData.length}`;
+
+    question.textContent = q.question;
+
+    options.innerHTML = "";
+
+    q.options.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.className = "option";
+
+        button.textContent = option;
+
+        button.onclick = () => checkAnswer(button, option);
+
+        options.appendChild(button);
+    });
+}
+
+
+// Check Answer
+function checkAnswer(selectedButton, selectedAnswer) {
+
+    const correctAnswer =
+        quizData[currentQuestion].answer;
+
+    const allButtons =
+        document.querySelectorAll(".option");
+
+    // Disable all buttons
+    allButtons.forEach(btn => {
+        btn.disabled = true;
+
+        // Show correct answer in green
+        if (btn.textContent === correctAnswer) {
+            btn.classList.add("correct");
+        }
+    });
+
+    // If wrong answer selected
+    if (selectedAnswer !== correctAnswer) {
+
+        selectedButton.classList.add("wrong");
+    }
+    else {
+
+        score++;
+
+        scoreText.textContent =
+            `Score: ${score}`;
+    }
+
+    // Automatically go to next question
+    setTimeout(() => {
+
+        currentQuestion++;
+
+        if (currentQuestion < quizData.length) {
+
+            loadQuestion();
+        }
+        else {
+
+            showResult();
+        }
+
+    }, 1000);
+}
+
+
+// Final Result
+function showResult() {
+
+    question.style.display = "none";
+
+    options.style.display = "none";
+
+    progress.style.display = "none";
+
+    const percentage =
+        ((score / quizData.length) * 100).toFixed(0);
+
+    let message = "";
+
+    if (percentage >= 80) {
+
+        message = "Excellent Performance!";
+    }
+    else if (percentage >= 60) {
+
+        message = "Good Job!";
+    }
+    else {
+
+        message = "Keep Practicing!";
+    }
+
+    result.innerHTML = `
+        <h2>Quiz Completed</h2>
+
+        <p>Your Score: ${score}/${quizData.length}</p>
+
+        <p>Percentage: ${percentage}%</p>
+
+        <p>${message}</p>
+    `;
+
+    restartBtn.style.display = "block";
+}
+
+
+// Restart Quiz
+restartBtn.addEventListener("click", () => {
+
+    currentQuestion = 0;
+
+    score = 0;
+
+    scoreText.textContent = "Score: 0";
+
+    result.innerHTML = "";
+
+    question.style.display = "block";
+
+    options.style.display = "block";
+
+    progress.style.display = "block";
+
+    restartBtn.style.display = "none";
+
+    loadQuestion();
+});
+
+
+// Start Quiz
+loadQuestion();
+</script>
+
+</body>
+</html>
